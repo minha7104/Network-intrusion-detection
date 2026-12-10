@@ -128,7 +128,6 @@ def overview_html():
     dep = INFO["model"]
     r = m[(m.model == dep) & (m.evaluation == "KDDTest+")].iloc[0]
     rs = m[(m.model == dep) & (m.evaluation.str.startswith("Random"))].iloc[0]
-    r2l = cat[(cat.model == dep) & (cat.category == "R2L")]["flagged as attack (mean)"].iloc[0]
     rows = "".join(
         f"<tr><td>{html.escape(n)}</td><td>{pct(g[g.evaluation.str.startswith('Random')]['accuracy mean'].iloc[0])}</td>"
         f"<td><b>{pct(g[g.evaluation == 'KDDTest+']['accuracy mean'].iloc[0])}</b></td>"
@@ -139,17 +138,16 @@ def overview_html():
     return f"""
 <div class='hero'>
   <div class='kicker'>NSL-KDD · 125,973 training connections · 22,544 test connections</div>
-  <h2>A 99.9% intrusion detector that is really a 79% one</h2>
-  <p>Four models were trained on the NSL-KDD benchmark. Tested on a random slice of their own training
-  file they score almost perfectly. Tested on the official test set, which contains attack types they have
-  never seen, accuracy falls to 74–81%. The model behind this demo ({html.escape(dep)}) drops from
-  {pct(rs['accuracy mean'])} to {pct(r['accuracy mean'])} (average of 3 training runs).</p>
+  <h2>Network Intrusion Detection with Machine Learning</h2>
+  <p>Four models were trained on the NSL-KDD benchmark and evaluated on its official test set, which includes 17 attack types
+  that do not appear in the training data. The model behind this demo ({html.escape(dep)}) reaches {pct(r['accuracy mean'])}
+  accuracy with {pct(r['false alarm rate mean'])} false alarms (average of 3 training runs).</p>
 </div>
 <div class='cards'>
-  <div class='card'><div class='v'>{pct(r['accuracy mean'])}</div><div class='l'>accuracy on KDDTest+</div></div>
-  <div class='card'><div class='v'>{pct(r['false alarm rate mean'])}</div><div class='l'>false alarms on normal traffic</div></div>
-  <div class='card'><div class='v'>{pct(seen.loc[dep, 'detected (unseen)'])}</div><div class='l'>new attack types detected</div></div>
-  <div class='card'><div class='v'>{pct(r2l)}</div><div class='l'>remote break-ins (R2L) detected</div></div>
+  <div class='card'><div class='v'>{pct(r['accuracy mean'])}</div><div class='l'>accuracy on the official test set</div></div>
+  <div class='card'><div class='v'>{pct(r['precision mean'])}</div><div class='l'>of alerts are real attacks (precision)</div></div>
+  <div class='card'><div class='v'>{pct(r['false alarm rate mean'])}</div><div class='l'>false alarm rate on normal traffic</div></div>
+  <div class='card'><div class='v'>4 × 3</div><div class='l'>models compared, 3 training runs each</div></div>
 </div>
 <table class='res'><thead><tr><th>Model</th><th>Random split</th><th>KDDTest+ accuracy</th>
 <th>Attacks detected</th><th>False alarms</th><th>New attack types detected</th></tr></thead>
@@ -159,37 +157,35 @@ def overview_html():
 
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
-:root, .dark { --ink:#f3ece0; --bg:#171412; --panel:#221d19; --line:#3a312a; --rust:#d2643a; --amber:#e8ae46; --olive:#8a9a4e; }
-.gradio-container { background: radial-gradient(1200px 500px at 85% -10%, #3a2417 0%, var(--bg) 55%) !important;
-  color: var(--ink) !important; font-family: 'Space Grotesk', sans-serif !important; max-width: 1180px !important; }
-.gradio-container * { font-family: 'Space Grotesk', sans-serif; }
-.gradio-container .block, .gradio-container .form, .gradio-container .panel { background: var(--panel) !important; border-color: var(--line) !important; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root { --ink:#0b0f19; --soft:#3d4655; --mute:#6b7280; --bg:#ffffff; --panel:#f6f8fb; --line:#e2e7ef; --blue:#1d4ed8; --lblue:#dbeafe; }
+.gradio-container { background: #ffffff !important; color: var(--ink) !important; font-family: 'Inter', sans-serif !important; max-width: 1180px !important; }
+.gradio-container * { font-family: 'Inter', sans-serif; }
 #title h1 { font-size: 2.1rem; margin: 0; color: var(--ink); letter-spacing: -0.02em; }
-#title p { color: #c9bba6; margin: .3rem 0 0; }
-#title .tag { font-family: 'JetBrains Mono', monospace; color: var(--amber); font-size: .8rem; letter-spacing: .12em; }
-.hero { border-left: 4px solid var(--rust); padding: .4rem 0 .4rem 1.1rem; margin-bottom: 1rem; }
+#title p { color: var(--soft); margin: .3rem 0 0; }
+#title .tag { font-family: 'JetBrains Mono', monospace; color: var(--blue); font-size: .8rem; letter-spacing: .12em; }
+.hero { border-left: 4px solid var(--blue); padding: .4rem 0 .4rem 1.1rem; margin-bottom: 1rem; }
 .hero h2 { margin: .2rem 0 .5rem; font-size: 1.6rem; color: var(--ink); }
-.hero p { color: #d8ccb8; line-height: 1.55; max-width: 62rem; }
-.kicker { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--amber); letter-spacing: .08em; text-transform: uppercase; }
+.hero p { color: var(--soft); line-height: 1.55; max-width: 62rem; }
+.kicker { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--blue); letter-spacing: .08em; text-transform: uppercase; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin: .8rem 0 1.1rem; }
-.card { background: #2a231e; border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; }
-.card .v { font-family: 'JetBrains Mono', monospace; font-size: 1.7rem; font-weight: 600; color: var(--amber); }
-.card .l { color: #c9bba6; font-size: .85rem; margin-top: .2rem; }
+.card { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.card .v { font-family: 'JetBrains Mono', monospace; font-size: 1.7rem; font-weight: 600; color: var(--blue); }
+.card .l { color: var(--soft); font-size: .85rem; margin-top: .2rem; }
 table.res { width: 100%; border-collapse: collapse; font-size: .92rem; }
-table.res th { text-align: left; color: var(--amber); font-weight: 600; border-bottom: 1px solid var(--line); padding: .5rem; }
-table.res td { padding: .5rem; border-bottom: 1px solid #2d2620; color: var(--ink); font-family: 'JetBrains Mono', monospace; }
-table.res td:first-child { font-family: 'Space Grotesk', sans-serif; }
-.note { color: #a99a84; font-size: .82rem; }
+table.res th { text-align: left; color: var(--blue); font-weight: 600; border-bottom: 1px solid var(--line); padding: .5rem; }
+table.res td { padding: .5rem; border-bottom: 1px solid #edf0f5; color: var(--ink); font-family: 'JetBrains Mono', monospace; }
+table.res td:first-child { font-family: 'Inter', sans-serif; }
+.note { color: var(--mute); font-size: .82rem; }
 .fam-box h4 { margin: .2rem 0 .6rem; color: var(--ink); }
 .fam { display: grid; grid-template-columns: 90px 1fr 230px; gap: .7rem; align-items: center; margin: .35rem 0; }
 .fam-name { color: var(--ink); font-weight: 600; }
-.fam-bar { background: #2f2721; border-radius: 6px; height: 12px; overflow: hidden; }
-.fam-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--rust)); }
-.fam-val { font-family: 'JetBrains Mono', monospace; font-size: .85rem; color: #d8ccb8; }
-.fam-val em { color: #8f816d; font-style: normal; }
-button.primary { background: var(--rust) !important; border: none !important; color: #fff !important; }
-.fig-cap { color: #c9bba6; font-size: .9rem; margin: -.2rem 0 1.2rem; }
+.fam-bar { background: #e5e9f0; border-radius: 6px; height: 12px; overflow: hidden; }
+.fam-bar i { display: block; height: 100%; background: linear-gradient(90deg, #60a5fa, var(--blue)); }
+.fam-val { font-family: 'JetBrains Mono', monospace; font-size: .85rem; color: var(--soft); }
+.fam-val em { color: var(--mute); font-style: normal; }
+button.primary { background: var(--blue) !important; border: none !important; color: #fff !important; }
+.fig-cap { color: var(--soft); font-size: .9rem; margin: -.2rem 0 1.2rem; }
 @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } .fam { grid-template-columns: 70px 1fr; } .fam-val { grid-column: 1 / -1; } }
 """
 
@@ -218,14 +214,14 @@ NSL-KDD is a research benchmark built from 1998 traffic. It is useful for compar
 """
 
 
-FORCE_DARK = "() => { document.body.classList.add('dark'); }"
-_extra = {"css": CSS, "js": FORCE_DARK}
+FORCE_LIGHT = "() => { document.body.classList.remove('dark'); document.documentElement.classList.remove('dark'); }"
+_extra = {"css": CSS, "js": FORCE_LIGHT, "theme": gr.themes.Default(primary_hue="blue", neutral_hue="slate")}
 blocks_kw, launch_kw = ({}, _extra) if "css" in inspect.signature(gr.Blocks.launch).parameters else (_extra, {})
 
 with gr.Blocks(title="Network Intrusion Detection", **blocks_kw) as demo:
     gr.HTML("<div id='title'><div class='tag'>MACHINE LEARNING · NETWORK SECURITY</div>"
             "<h1>Network Intrusion Detection</h1>"
-            "<p>Classifies network connections as normal or attack, and shows how well that holds up on attacks the model has never seen.</p></div>")
+            "<p>Classifies network connections as normal traffic or an attack.</p></div>")
     with gr.Tabs():
         with gr.Tab("Findings"):
             gr.HTML(overview_html())
