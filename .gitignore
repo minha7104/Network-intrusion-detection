@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store
+
+# raw NSL-KDD files (download with: python src/get_data.py)
+data/KDD*.txt
+data/*.arff
+
+# app output
+predictions.csv
+.gradio/
+flagged/
+*.zip
