@@ -3,7 +3,6 @@
 **Machine learning models that classify network connections as normal or attack, evaluated the way a real
 deployment would meet them: on attack types they have never seen.**
 
-**Live demo:** _add your Hugging Face Space link here_
 
 ![Random split vs official test](results/figures/fig1_random_split_vs_test.png)
 
@@ -113,6 +112,4 @@ Or open `notebooks/nids_study.ipynb` in Google Colab and run all cells.
 Tavallaee, M., Bagheri, E., Lu, W., & Ghorbani, A. A. (2009). A detailed analysis of the KDD CUP 99 data set.
 *IEEE Symposium on Computational Intelligence for Security and Defense Applications.*
 
-## Author
 
-Minha Idris · Master of Applied Artificial Intelligence, University of Wollongong in Dubai
