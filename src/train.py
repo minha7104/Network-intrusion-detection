@@ -42,10 +42,10 @@ for d in (RES, FIG, MODELS):
 SEEDS = [0, 1, 2]
 DEPLOYED = "Gradient Boosting"  # small file and fast predictions, chosen for the web app
 
-# colours for the figures (no default blue)
-INK, RUST, AMBER, OLIVE, PLUM, SAND = "#2b2622", "#c4572a", "#e0a43a", "#6b7a3a", "#7a3b5e", "#d9cbb0"
-MODEL_COLOURS = {"Logistic Regression": SAND, "Random Forest": OLIVE,
-                 "Gradient Boosting": RUST, "Neural Network (MLP)": PLUM}
+# colours for the figures: black, white and blue
+INK, RUST, AMBER, OLIVE, PLUM, SAND = "#111111", "#1d4ed8", "#60a5fa", "#0b2a66", "#3b82f6", "#c9ced6"
+MODEL_COLOURS = {"Logistic Regression": SAND, "Random Forest": AMBER,
+                 "Gradient Boosting": RUST, "Neural Network (MLP)": OLIVE}
 plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK,
                      "ytick.color": INK, "axes.titleweight": "bold", "figure.dpi": 110})
@@ -293,7 +293,7 @@ def make_figures(per_seed, cat, seen, cm, scores, yt, fi):
 
     # Fig 4: five-class confusion matrix (row-normalised)
     from matplotlib.colors import LinearSegmentedColormap
-    cmap = LinearSegmentedColormap.from_list("sand_rust", ["#fbf6ec", AMBER, RUST, "#5c2412"])
+    cmap = LinearSegmentedColormap.from_list("blues", ["#ffffff", "#bfdbfe", RUST, "#0b2a66"])
     norm = cm / cm.sum(1, keepdims=True)
     fig, ax = plt.subplots(figsize=(6.2, 5.2))
     ax.imshow(norm, cmap=cmap, vmin=0, vmax=1)
@@ -310,7 +310,7 @@ def make_figures(per_seed, cat, seen, cm, scores, yt, fi):
     fig, ax = plt.subplots(figsize=(6, 5))
     for n in names:
         fpr, tpr, _ = roc_curve(yt, scores[(n, 0, "KDDTest+")])
-        ax.plot(fpr * 100, tpr * 100, color=MODEL_COLOURS[n] if n != "Logistic Regression" else "#9c8a68",
+        ax.plot(fpr * 100, tpr * 100, color=MODEL_COLOURS[n] if n != "Logistic Regression" else "#8a94a3",
                 lw=2, label=f"{n} (AUC {roc_auc_score(yt, scores[(n, 0, 'KDDTest+')]):.3f})")
     ax.axvline(5, color=INK, ls=":", lw=1)
     ax.text(5.5, 5, "5% false alarms", fontsize=8)
@@ -323,7 +323,7 @@ def make_figures(per_seed, cat, seen, cm, scores, yt, fi):
     # Fig 6: feature importance
     top = fi.head(10).iloc[::-1]
     fig, ax = plt.subplots(figsize=(7, 4.4))
-    ax.barh(top["feature"], top["importance (F1 drop)"], xerr=top["sd"], color=AMBER, edgecolor=INK,
+    ax.barh(top["feature"], top["importance (F1 drop)"], xerr=top["sd"], color=RUST, edgecolor=INK,
             linewidth=0.6)
     ax.set_xlabel("Drop in F1 when the feature is shuffled")
     ax.set_title(f"What the {DEPLOYED} model relies on")
