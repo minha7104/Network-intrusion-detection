@@ -1,0 +1,13 @@
+model,false alarm budget,detection rate
+Logistic Regression,0.01,0.22146029767006936
+Logistic Regression,0.05,0.3752045507675524
+Logistic Regression,0.1,0.7058365152341619
+Random Forest,0.01,0.4665136756798878
+Random Forest,0.05,0.8144837434363027
+Random Forest,0.1,0.8744444365733232
+Gradient Boosting,0.01,0.4320891451726019
+Gradient Boosting,0.05,0.8605158575547417
+Gradient Boosting,0.1,0.8828021507052132
+Neural Network (MLP),0.01,0.39414010753526063
+Neural Network (MLP),0.05,0.6879139717914751
+Neural Network (MLP),0.1,0.8338658146964856

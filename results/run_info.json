@@ -1,0 +1,28 @@
+{
+  "run_seconds": 139,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "sklearn": "1.9.1",
+  "unseen_attack_types_in_test": [
+    "apache2",
+    "httptunnel",
+    "mailbomb",
+    "mscan",
+    "named",
+    "processtable",
+    "ps",
+    "saint",
+    "sendmail",
+    "snmpgetattack",
+    "snmpguess",
+    "sqlattack",
+    "udpstorm",
+    "worm",
+    "xlock",
+    "xsnoop",
+    "xterm"
+  ]
+}
